@@ -39,6 +39,7 @@
       width: min(100%, 420px);
       margin: 0 auto;
       overflow: hidden;
+      padding-bottom: 76px;
       background: var(--app-bg);
       border: 1px solid var(--line);
       border-radius: 30px;
@@ -69,6 +70,9 @@
     .pill.neutral { color: var(--muted); background: var(--surface-2); }
     .more { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--muted); background: var(--surface-2); border: 0; border-radius: 11px; font-size: 18px; letter-spacing: 1px; }
     .row-actions { display: flex; align-items: center; gap: 6px; }
+    .platform-line { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .platform-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 7px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; white-space: nowrap; }
+    .platform-preview { margin: -3px 0 12px; padding: 9px 11px; color: var(--accent); background: var(--accent-soft); border-radius: 11px; font-size: 12px; }
     .mini-item .more { margin-left: auto; width: 32px; height: 32px; }
     .empty { padding: 20px 8px; color: var(--muted); text-align: center; font-size: 13px; }
     .reading { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; align-items: center; gap: 11px; padding: 10px; background: var(--warm); border-radius: 14px; }
@@ -99,6 +103,7 @@
     .day-date { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 400; }
     .mini-add { min-width: 38px; min-height: 34px; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 10px; }
     .mini-item { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 0; color: var(--text); font-size: 13px; }
+    .mini-open { min-height: 32px; padding: 4px 8px; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 9px; font-size: 11px; }
     .mini-dot { flex: 0 0 auto; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; }
     .mini-dot.reading-dot { background: #d9942f; }
     .mini-text.done { color: var(--muted); text-decoration: line-through; }
@@ -117,13 +122,13 @@
     .selected-date-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
     .selected-date-title { font-size: 14px; font-weight: 600; }
 
-    .nav { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; padding: 9px 10px 14px; background: var(--surface); border-top: 1px solid var(--line); }
+    .nav { position: fixed; left: 50%; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; width: min(100%,420px); padding: 9px 10px calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--surface); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 28px var(--shadow); }
     .nav-btn { min-height: 50px; padding: 4px; color: var(--muted); background: transparent; border: 0; border-radius: 13px; font-size: 12px; }
     .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
     .nav-icon { display: block; margin-bottom: 2px; font-size: 16px; }
-    .add { position: absolute; right: 18px; bottom: 78px; display: grid; place-items: center; width: 52px; height: 52px; color: var(--surface); background: var(--accent); border: 0; border-radius: 18px; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 32%, transparent); font-size: 28px; line-height: 1; }
+    .add { position: fixed; right: max(18px, calc((100vw - 420px) / 2 + 18px)); bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 11; display: grid; place-items: center; width: 52px; height: 52px; color: var(--surface); background: var(--accent); border: 0; border-radius: 18px; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 32%, transparent); font-size: 28px; line-height: 1; }
 
-    .overlay { position: absolute; inset: 0; display: none; align-items: flex-end; padding: 14px; background: rgba(10,15,11,.46); z-index: 5; }
+    .overlay { position: fixed; top: 0; bottom: 0; left: 50%; z-index: 20; display: none; align-items: flex-end; width: min(100%,420px); padding: 14px; transform: translateX(-50%); background: rgba(10,15,11,.46); }
     .overlay.open { display: flex; }
     .sheet { width: 100%; padding: 18px; color: var(--text); background: var(--surface); border-radius: 22px; box-shadow: 0 -12px 35px var(--shadow); }
     .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -141,7 +146,7 @@
     .submit { width: 100%; min-height: 46px; color: var(--surface); background: var(--accent); border: 0; border-radius: 13px; font-weight: 600; }
     .delete-btn { min-height: 46px; padding: 0 15px; color: var(--danger); background: var(--danger-soft); border: 0; border-radius: 13px; font-weight: 600; }
     .delete-btn[hidden] { display: none; }
-    .toast { position: absolute; left: 50%; bottom: 86px; display: none; transform: translateX(-50%); padding: 9px 13px; color: var(--surface); background: var(--text); border-radius: 999px; font-size: 12px; z-index: 6; white-space: nowrap; }
+    .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); display: none; transform: translateX(-50%); padding: 9px 13px; color: var(--surface); background: var(--text); border-radius: 999px; font-size: 12px; z-index: 21; white-space: nowrap; }
     .toast.visible { display: block; }
     @media (max-width: 360px) {
       body { padding-inline: 4px; }
@@ -212,7 +217,8 @@
         <div class="sheet-head"><div class="sheet-title" id="sheet-title">快速新增</div><button class="close" id="close" type="button" aria-label="关闭">×</button></div>
         <div class="segment" id="kind-segment" role="group" aria-label="新增类型"><button class="active" type="button" data-kind="task">任务</button><button type="button" data-kind="content">收藏内容</button></div>
         <label class="field"><span class="label" id="title-label">任务名称</span><input class="input" id="title-input" required maxlength="60" placeholder="例如：整理本周工作重点"></label>
-        <label class="field" id="detail-field" hidden><span class="label">链接或简短内容</span><textarea class="textarea" id="detail-input" placeholder="粘贴链接，或记录一段稍后处理的内容"></textarea></label>
+        <label class="field" id="detail-field" hidden><span class="label">链接或简短内容</span><textarea class="textarea" id="detail-input" placeholder="可直接粘贴小红书、公众号、抖音、B站等分享链接或分享文字"></textarea></label>
+        <div class="platform-preview" id="platform-preview" hidden></div>
         <div class="form-grid">
           <label class="field"><span class="label" id="date-field-label">计划日期</span><input class="input" id="date-input" type="date"></label>
           <label class="field" id="priority-field"><span class="label">任务级别</span><select class="select" id="priority-input"><option value="normal">普通任务</option><option value="priority">重点任务</option></select></label>
@@ -243,6 +249,27 @@
       const dayNamesMonday = ['周一','周二','周三','周四','周五','周六','周日'];
       const formatMD = d => `${d.getMonth()+1}月${d.getDate()}日`;
       const formatFull = d => `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${weekdays[d.getDay()]}`;
+      const extractUrl = value => {
+        const match=String(value||'').match(/https?:\/\/[^\s<>"']+/i);
+        return match?match[0].replace(/[)\]）】>,，。！？!?]+$/g,''):'';
+      };
+      const detectPlatform = url => {
+        if(!url)return '文字';
+        try {
+          const host=new URL(url).hostname.toLowerCase().replace(/^www\./,'');
+          if(host==='mp.weixin.qq.com'||host.endsWith('.weixin.qq.com'))return '微信公众号';
+          if(host.includes('xiaohongshu.com')||host==='xhslink.com'||host.endsWith('.xhslink.com'))return '小红书';
+          if(host.includes('douyin.com')||host.includes('iesdouyin.com'))return '抖音';
+          if(host.includes('bilibili.com')||host==='b23.tv'||host.endsWith('.b23.tv'))return '哔哩哔哩';
+          if(host.includes('zhihu.com'))return '知乎';
+          if(host.includes('weibo.com'))return '微博';
+          if(host.includes('youtube.com')||host==='youtu.be')return 'YouTube';
+          return host||'网页';
+        } catch(_){return '网页';}
+      };
+      const contentInfo = c => { const url=c.url||extractUrl(c.body||''); return {url,platform:url?detectPlatform(url):(c.type==='link'?'链接':'文字')}; };
+      const platformLine = c => { const info=contentInfo(c); return `<div class="platform-line"><span class="platform-badge">${escapeHtml(info.platform)}</span><span>${info.url?'可直接打开':'文字收藏'}</span></div>`; };
+      const openButton = (c,className='pill',label='打开') => contentInfo(c).url?`<button class="${className}" type="button" data-open-content="${c.id}">${label}</button>`:'';
 
       function defaultState() {
         return {
@@ -306,13 +333,13 @@
         el('#task-list').innerHTML = others.length ? others.map(taskRow).join('') : '<div class="empty">其他任务已经清空</div>';
         el('#task-note').textContent = `${others.filter(t=>!t.done).length}项待完成`;
         const readings = state.contents.filter(c=>c.status==='scheduled'&&c.scheduledDate===todayKey);
-        el('#today-reading').innerHTML = readings.length ? readings.map(c=>`<div class="reading"><div class="reading-icon">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div><div class="row-meta">${escapeHtml(c.body||'稍后阅读')}</div></div><div class="row-actions"><button class="pill" type="button" data-read-content="${c.id}">读完</button><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div></div>`).join('') : '<div class="empty">今天还没有安排待读内容</div>';
+        el('#today-reading').innerHTML = readings.length ? readings.map(c=>`<div class="reading"><div class="reading-icon">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div>${platformLine(c)}</div><div class="row-actions">${openButton(c)}<button class="pill" type="button" data-read-content="${c.id}">读完</button><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div></div>`).join('') : '<div class="empty">今天还没有安排待读内容</div>';
       }
 
       function renderInbox() {
         const inbox = state.contents.filter(c=>c.status==='inbox');
         el('#inbox-note').textContent = `${inbox.length}条待整理`;
-        el('#inbox-list').innerHTML = inbox.length ? inbox.map(c=>`<article class="inbox-item"><div class="inbox-top"><div class="kind">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div><div class="row-meta">${escapeHtml(c.body||'未添加备注')}</div></div><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div><div class="actions"><button class="action primary" type="button" data-schedule-content="${c.id}">安排今天</button><button class="action" type="button" data-read-content="${c.id}">标记已读</button></div></article>`).join('') : '<div class="empty">收集箱已整理完毕</div>';
+        el('#inbox-list').innerHTML = inbox.length ? inbox.map(c=>`<article class="inbox-item"><div class="inbox-top"><div class="kind">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div>${platformLine(c)}</div><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div><div class="actions">${openButton(c,'action','打开链接')}<button class="action primary" type="button" data-schedule-content="${c.id}">安排今天</button><button class="action" type="button" data-read-content="${c.id}">标记已读</button></div></article>`).join('') : '<div class="empty">收集箱已整理完毕</div>';
       }
 
       function itemsForDate(key) {
@@ -333,7 +360,7 @@
         el('#week-list').innerHTML = weekKeys.map((key,i)=>{
           const data=itemsForDate(key); const d=fromKey(key); const all=[];
           data.tasks.forEach(t=>all.push(`<div class="mini-item"><span class="mini-dot"></span><span class="mini-text ${t.done?'done':''}">${escapeHtml(t.title)}</span><button class="more" type="button" data-edit-task="${t.id}" aria-label="编辑任务：${escapeHtml(t.title)}">···</button></div>`));
-          data.contents.forEach(c=>all.push(`<div class="mini-item"><span class="mini-dot reading-dot"></span><span class="mini-text">阅读：${escapeHtml(c.title)}</span><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div>`));
+          data.contents.forEach(c=>all.push(`<div class="mini-item"><span class="mini-dot reading-dot"></span><span class="mini-text">阅读：${escapeHtml(c.title)}</span>${openButton(c,'mini-open','打开')}<button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div>`));
           return `<article class="day-card ${key===todayKey?'today':''}"><div class="day-head"><div><span class="day-name">${dayNamesMonday[i]}</span><span class="day-date">${formatMD(d)}${key===todayKey?' · 今天':''}</span></div><button class="mini-add" type="button" data-add-date="${key}" aria-label="添加${formatMD(d)}计划">＋</button></div>${all.length?all.join(''):'<div class="day-empty">暂无安排</div>'}</article>`;
         }).join('');
       }
@@ -349,7 +376,7 @@
         }).join('');
         const selected=fromKey(state.selectedDate); const data=itemsForDate(state.selectedDate); const lines=[];
         data.tasks.forEach(t=>lines.push(taskRow(t)));
-        data.contents.forEach(c=>lines.push(`<div class="row"><div class="kind">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div><div class="row-meta">待读内容</div></div><button class="pill" type="button" data-read-content="${c.id}">读完</button><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div>`));
+        data.contents.forEach(c=>lines.push(`<div class="row"><div class="kind">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div>${platformLine(c)}</div>${openButton(c)}<button class="pill" type="button" data-read-content="${c.id}">读完</button><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div>`));
         el('#selected-date-title').textContent = formatFull(selected);
         el('#selected-date-list').innerHTML = lines.length?lines.join(''):'<div class="empty">这一天还没有安排</div>';
       }
@@ -367,12 +394,15 @@
       function showToast(msg) { const t=el('#toast'); t.textContent=msg; t.classList.add('visible'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('visible'),1600); }
       function setKind(kind, resetValues=true) {
         addKind=kind; els('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));
-        el('#detail-field').hidden=kind!=='content'; el('#priority-field').hidden=kind!=='task'; el('#content-date-hint').hidden=kind!=='content';
+        el('#detail-field').hidden=kind!=='content'; el('#priority-field').hidden=kind!=='task'; el('#content-date-hint').hidden=kind!=='content'; if(kind!=='content')el('#platform-preview').hidden=true;
         el('#title-label').textContent=kind==='task'?'任务名称':'内容标题';
         el('#title-input').placeholder=kind==='task'?'例如：整理本周工作重点':'例如：值得稍后阅读的文章';
         el('#date-field-label').textContent=kind==='task'?'计划日期':'阅读日期（可选）';
         el('#date-input').required=kind==='task';
         if(resetValues) { if(kind==='content') el('#date-input').value=''; else el('#date-input').value=presetDate; }
+      }
+      function updatePlatformPreview() {
+        const preview=el('#platform-preview'); const url=extractUrl(el('#detail-input').value); preview.hidden=!url; if(url)preview.textContent=`已识别为：${detectPlatform(url)}，保存后可直接跳转打开。`;
       }
       function showSheet() { el('#overlay').classList.add('open'); el('#overlay').setAttribute('aria-hidden','false'); setTimeout(()=>el('#title-input').focus(),0); }
       function openSheet(dateKey) {
@@ -383,7 +413,7 @@
         editing={kind,id}; el('#form').reset(); el('#kind-segment').hidden=true; el('#delete-btn').hidden=false; el('#sheet-title').textContent=kind==='task'?'编辑任务':'编辑收藏'; el('#submit-btn').textContent='保存修改'; setKind(kind,false);
         el('#title-input').value=item.title||'';
         if(kind==='task') { el('#date-input').value=item.date||todayKey; el('#priority-input').value=item.priority?'priority':'normal'; }
-        else { el('#detail-input').value=item.body||''; el('#date-input').value=item.status==='scheduled'?(item.scheduledDate||''):''; }
+        else { el('#detail-input').value=item.body||''; el('#date-input').value=item.status==='scheduled'?(item.scheduledDate||''):''; updatePlatformPreview(); }
         showSheet();
       }
       function closeSheet() { el('#overlay').classList.remove('open'); el('#overlay').setAttribute('aria-hidden','true'); el('#form').reset(); editing=null; el('#kind-segment').hidden=false; el('#delete-btn').hidden=true; el('#sheet-title').textContent='快速新增'; el('#submit-btn').textContent='保存'; setKind('task'); }
@@ -391,6 +421,7 @@
       root.addEventListener('click', event => {
         const tab=event.target.closest('[data-tab]'); if(tab){state.activeTab=tab.dataset.tab; render(); return;}
         const toggle=event.target.closest('[data-toggle-task]'); if(toggle){const t=state.tasks.find(x=>x.id===Number(toggle.dataset.toggleTask)); if(t)t.done=!t.done; render(); return;}
+        const open=event.target.closest('[data-open-content]'); if(open){const c=state.contents.find(x=>x.id===Number(open.dataset.openContent));const info=c?contentInfo(c):null;if(info&&info.url){const win=window.open(info.url,'_blank');if(win)win.opener=null;else window.location.href=info.url;}else showToast('未检测到可打开的链接');return;}
         const schedule=event.target.closest('[data-schedule-content]'); if(schedule){const c=state.contents.find(x=>x.id===Number(schedule.dataset.scheduleContent)); if(c){c.status='scheduled';c.scheduledDate=todayKey;} render();showToast('已加入今日待读');return;}
         const read=event.target.closest('[data-read-content]'); if(read){const c=state.contents.find(x=>x.id===Number(read.dataset.readContent));if(c){c.status='read';c.scheduledDate=null;}render();showToast('已标记为读完');return;}
         const editTask=event.target.closest('[data-edit-task]'); if(editTask){openEdit('task',Number(editTask.dataset.editTask));return;}
@@ -406,6 +437,7 @@
       el('#close').addEventListener('click',closeSheet);
       el('#overlay').addEventListener('click',e=>{if(e.target===el('#overlay'))closeSheet();});
       els('[data-kind]').forEach(b=>b.addEventListener('click',()=>setKind(b.dataset.kind)));
+      el('#detail-input').addEventListener('input',updatePlatformPreview);
       el('#back-today').addEventListener('click',()=>{state.calendarMonth=`${today.getFullYear()}-${pad(today.getMonth()+1)}`;state.selectedDate=todayKey;render();});
       el('#form').addEventListener('submit',event=>{
         event.preventDefault(); const title=el('#title-input').value.trim(); if(!title)return; const date=el('#date-input').value; const wasEditing=Boolean(editing); const savedKind=addKind;
@@ -413,7 +445,7 @@
           if(editing) { const item=state.tasks.find(x=>x.id===editing.id); if(item){item.title=title;item.date=date||todayKey;item.priority=el('#priority-input').value==='priority';} }
           else state.tasks.push({id:Date.now(),title,date:date||todayKey,priority:el('#priority-input').value==='priority',done:false});
         } else {
-          const body=el('#detail-input').value.trim(); const values={title,body:body||'未添加备注',status:date?'scheduled':'inbox',scheduledDate:date||null,type:/^https?:\/\//i.test(body)?'link':'note'};
+          const body=el('#detail-input').value.trim(); const url=extractUrl(body); const values={title,body:body||'未添加备注',url,platform:url?detectPlatform(url):'文字',status:date?'scheduled':'inbox',scheduledDate:date||null,type:url?'link':'note'};
           if(editing) { const item=state.contents.find(x=>x.id===editing.id); if(item)Object.assign(item,values); }
           else state.contents.push({id:Date.now(),...values});
         }
