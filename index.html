@@ -17,9 +17,12 @@
       --accent: light-dark(#357a55, #72c494);
       --accent-soft: light-dark(#e6f3ea, #20392a);
       --warm: light-dark(#fff3dc, #45351c);
+      --danger: light-dark(#b13b3b, #ff8c8c);
+      --danger-soft: light-dark(#fbeaea, #442525);
       --shadow: light-dark(rgba(32,47,35,.12), rgba(0,0,0,.35));
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html, body { margin: 0; min-height: 100%; }
     body {
       padding: 18px 10px;
@@ -64,6 +67,9 @@
     .row-meta { margin-top: 3px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
     .pill { flex: 0 0 auto; padding: 6px 9px; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; font-size: 12px; }
     .pill.neutral { color: var(--muted); background: var(--surface-2); }
+    .more { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--muted); background: var(--surface-2); border: 0; border-radius: 11px; font-size: 18px; letter-spacing: 1px; }
+    .row-actions { display: flex; align-items: center; gap: 6px; }
+    .mini-item .more { margin-left: auto; width: 32px; height: 32px; }
     .empty { padding: 20px 8px; color: var(--muted); text-align: center; font-size: 13px; }
     .reading { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; align-items: center; gap: 11px; padding: 10px; background: var(--warm); border-radius: 14px; }
     .reading + .reading { margin-top: 8px; }
@@ -131,7 +137,10 @@
     .input, .textarea, .select { width: 100%; min-height: 45px; padding: 10px 12px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; outline: none; }
     .textarea { min-height: 68px; resize: vertical; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-actions { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
     .submit { width: 100%; min-height: 46px; color: var(--surface); background: var(--accent); border: 0; border-radius: 13px; font-weight: 600; }
+    .delete-btn { min-height: 46px; padding: 0 15px; color: var(--danger); background: var(--danger-soft); border: 0; border-radius: 13px; font-weight: 600; }
+    .delete-btn[hidden] { display: none; }
     .toast { position: absolute; left: 50%; bottom: 86px; display: none; transform: translateX(-50%); padding: 9px 13px; color: var(--surface); background: var(--text); border-radius: 999px; font-size: 12px; z-index: 6; white-space: nowrap; }
     .toast.visible { display: block; }
     @media (max-width: 360px) {
@@ -200,8 +209,8 @@
 
     <div class="overlay" id="overlay" aria-hidden="true">
       <form class="sheet" id="form">
-        <div class="sheet-head"><div class="sheet-title">快速新增</div><button class="close" id="close" type="button" aria-label="关闭">×</button></div>
-        <div class="segment" role="group" aria-label="新增类型"><button class="active" type="button" data-kind="task">任务</button><button type="button" data-kind="content">收藏内容</button></div>
+        <div class="sheet-head"><div class="sheet-title" id="sheet-title">快速新增</div><button class="close" id="close" type="button" aria-label="关闭">×</button></div>
+        <div class="segment" id="kind-segment" role="group" aria-label="新增类型"><button class="active" type="button" data-kind="task">任务</button><button type="button" data-kind="content">收藏内容</button></div>
         <label class="field"><span class="label" id="title-label">任务名称</span><input class="input" id="title-input" required maxlength="60" placeholder="例如：整理本周工作重点"></label>
         <label class="field" id="detail-field" hidden><span class="label">链接或简短内容</span><textarea class="textarea" id="detail-input" placeholder="粘贴链接，或记录一段稍后处理的内容"></textarea></label>
         <div class="form-grid">
@@ -209,7 +218,7 @@
           <label class="field" id="priority-field"><span class="label">任务级别</span><select class="select" id="priority-input"><option value="normal">普通任务</option><option value="priority">重点任务</option></select></label>
         </div>
         <div class="row-meta" id="content-date-hint" hidden style="margin:-5px 0 12px">收藏内容不选择日期时，会进入收集箱。</div>
-        <button class="submit" type="submit">保存</button>
+        <div class="form-actions"><button class="submit" id="submit-btn" type="submit">保存</button><button class="delete-btn" id="delete-btn" type="button" hidden>删除</button></div>
       </form>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -276,6 +285,7 @@
       }
       let state = load();
       let addKind = 'task';
+      let editing = null;
       let presetDate = todayKey;
       let toastTimer;
 
@@ -285,7 +295,7 @@
       }
 
       function taskRow(task) {
-        return `<div class="row"><button class="check ${task.done?'done':''}" type="button" data-toggle-task="${task.id}" aria-label="${task.done?'取消完成':'完成'}：${escapeHtml(task.title)}"></button><div class="row-copy"><div class="row-title ${task.done?'done':''}">${escapeHtml(task.title)}</div></div>${task.priority?'<span class="pill neutral">重点</span>':''}</div>`;
+        return `<div class="row"><button class="check ${task.done?'done':''}" type="button" data-toggle-task="${task.id}" aria-label="${task.done?'取消完成':'完成'}：${escapeHtml(task.title)}"></button><div class="row-copy"><div class="row-title ${task.done?'done':''}">${escapeHtml(task.title)}</div></div>${task.priority?'<span class="pill neutral">重点</span>':''}<button class="more" type="button" data-edit-task="${task.id}" aria-label="编辑任务：${escapeHtml(task.title)}">···</button></div>`;
       }
 
       function renderToday() {
@@ -296,13 +306,13 @@
         el('#task-list').innerHTML = others.length ? others.map(taskRow).join('') : '<div class="empty">其他任务已经清空</div>';
         el('#task-note').textContent = `${others.filter(t=>!t.done).length}项待完成`;
         const readings = state.contents.filter(c=>c.status==='scheduled'&&c.scheduledDate===todayKey);
-        el('#today-reading').innerHTML = readings.length ? readings.map(c=>`<div class="reading"><div class="reading-icon">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div><div class="row-meta">${escapeHtml(c.body||'稍后阅读')}</div></div><button class="pill" type="button" data-read-content="${c.id}">读完</button></div>`).join('') : '<div class="empty">今天还没有安排待读内容</div>';
+        el('#today-reading').innerHTML = readings.length ? readings.map(c=>`<div class="reading"><div class="reading-icon">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div><div class="row-meta">${escapeHtml(c.body||'稍后阅读')}</div></div><div class="row-actions"><button class="pill" type="button" data-read-content="${c.id}">读完</button><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div></div>`).join('') : '<div class="empty">今天还没有安排待读内容</div>';
       }
 
       function renderInbox() {
         const inbox = state.contents.filter(c=>c.status==='inbox');
         el('#inbox-note').textContent = `${inbox.length}条待整理`;
-        el('#inbox-list').innerHTML = inbox.length ? inbox.map(c=>`<article class="inbox-item"><div class="inbox-top"><div class="kind">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div><div class="row-meta">${escapeHtml(c.body||'未添加备注')}</div></div></div><div class="actions"><button class="action primary" type="button" data-schedule-content="${c.id}">安排今天</button><button class="action" type="button" data-read-content="${c.id}">标记已读</button></div></article>`).join('') : '<div class="empty">收集箱已整理完毕</div>';
+        el('#inbox-list').innerHTML = inbox.length ? inbox.map(c=>`<article class="inbox-item"><div class="inbox-top"><div class="kind">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div><div class="row-meta">${escapeHtml(c.body||'未添加备注')}</div></div><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div><div class="actions"><button class="action primary" type="button" data-schedule-content="${c.id}">安排今天</button><button class="action" type="button" data-read-content="${c.id}">标记已读</button></div></article>`).join('') : '<div class="empty">收集箱已整理完毕</div>';
       }
 
       function itemsForDate(key) {
@@ -322,8 +332,8 @@
         el('#week-goals').innerHTML = goals.length ? goals.map((g,i)=>`<div class="goal-line"><span class="goal-num">${i+1}</span><span class="${g.done?'mini-text done':''}">${escapeHtml(g.title)}</span></div>`).join('') : '<div class="row-meta">本周还没有重点任务</div>';
         el('#week-list').innerHTML = weekKeys.map((key,i)=>{
           const data=itemsForDate(key); const d=fromKey(key); const all=[];
-          data.tasks.forEach(t=>all.push(`<div class="mini-item"><span class="mini-dot"></span><span class="mini-text ${t.done?'done':''}">${escapeHtml(t.title)}</span></div>`));
-          data.contents.forEach(c=>all.push(`<div class="mini-item"><span class="mini-dot reading-dot"></span><span class="mini-text">阅读：${escapeHtml(c.title)}</span></div>`));
+          data.tasks.forEach(t=>all.push(`<div class="mini-item"><span class="mini-dot"></span><span class="mini-text ${t.done?'done':''}">${escapeHtml(t.title)}</span><button class="more" type="button" data-edit-task="${t.id}" aria-label="编辑任务：${escapeHtml(t.title)}">···</button></div>`));
+          data.contents.forEach(c=>all.push(`<div class="mini-item"><span class="mini-dot reading-dot"></span><span class="mini-text">阅读：${escapeHtml(c.title)}</span><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div>`));
           return `<article class="day-card ${key===todayKey?'today':''}"><div class="day-head"><div><span class="day-name">${dayNamesMonday[i]}</span><span class="day-date">${formatMD(d)}${key===todayKey?' · 今天':''}</span></div><button class="mini-add" type="button" data-add-date="${key}" aria-label="添加${formatMD(d)}计划">＋</button></div>${all.length?all.join(''):'<div class="day-empty">暂无安排</div>'}</article>`;
         }).join('');
       }
@@ -339,7 +349,7 @@
         }).join('');
         const selected=fromKey(state.selectedDate); const data=itemsForDate(state.selectedDate); const lines=[];
         data.tasks.forEach(t=>lines.push(taskRow(t)));
-        data.contents.forEach(c=>lines.push(`<div class="row"><div class="kind">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div><div class="row-meta">待读内容</div></div><button class="pill" type="button" data-read-content="${c.id}">读完</button></div>`));
+        data.contents.forEach(c=>lines.push(`<div class="row"><div class="kind">${c.type==='link'?'↗':'✎'}</div><div class="row-copy"><div class="row-title">${escapeHtml(c.title)}</div><div class="row-meta">待读内容</div></div><button class="pill" type="button" data-read-content="${c.id}">读完</button><button class="more" type="button" data-edit-content="${c.id}" aria-label="编辑收藏：${escapeHtml(c.title)}">···</button></div>`));
         el('#selected-date-title').textContent = formatFull(selected);
         el('#selected-date-list').innerHTML = lines.length?lines.join(''):'<div class="empty">这一天还没有安排</div>';
       }
@@ -355,23 +365,36 @@
 
       function render() { renderToday(); renderInbox(); renderWeek(); renderCalendar(); renderShell(); persist(); }
       function showToast(msg) { const t=el('#toast'); t.textContent=msg; t.classList.add('visible'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('visible'),1600); }
-      function setKind(kind) {
+      function setKind(kind, resetValues=true) {
         addKind=kind; els('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));
         el('#detail-field').hidden=kind!=='content'; el('#priority-field').hidden=kind!=='task'; el('#content-date-hint').hidden=kind!=='content';
         el('#title-label').textContent=kind==='task'?'任务名称':'内容标题';
         el('#title-input').placeholder=kind==='task'?'例如：整理本周工作重点':'例如：值得稍后阅读的文章';
         el('#date-field-label').textContent=kind==='task'?'计划日期':'阅读日期（可选）';
         el('#date-input').required=kind==='task';
-        if(kind==='content') el('#date-input').value=''; else el('#date-input').value=presetDate;
+        if(resetValues) { if(kind==='content') el('#date-input').value=''; else el('#date-input').value=presetDate; }
       }
-      function openSheet(dateKey) { presetDate=dateKey||todayKey; setKind('task'); el('#date-input').value=presetDate; el('#overlay').classList.add('open'); el('#overlay').setAttribute('aria-hidden','false'); setTimeout(()=>el('#title-input').focus(),0); }
-      function closeSheet() { el('#overlay').classList.remove('open'); el('#overlay').setAttribute('aria-hidden','true'); el('#form').reset(); setKind('task'); }
+      function showSheet() { el('#overlay').classList.add('open'); el('#overlay').setAttribute('aria-hidden','false'); setTimeout(()=>el('#title-input').focus(),0); }
+      function openSheet(dateKey) {
+        editing=null; presetDate=dateKey||todayKey; el('#form').reset(); el('#kind-segment').hidden=false; el('#delete-btn').hidden=true; el('#sheet-title').textContent='快速新增'; el('#submit-btn').textContent='保存'; setKind('task'); el('#date-input').value=presetDate; showSheet();
+      }
+      function openEdit(kind,id) {
+        const item=kind==='task'?state.tasks.find(x=>x.id===id):state.contents.find(x=>x.id===id); if(!item)return;
+        editing={kind,id}; el('#form').reset(); el('#kind-segment').hidden=true; el('#delete-btn').hidden=false; el('#sheet-title').textContent=kind==='task'?'编辑任务':'编辑收藏'; el('#submit-btn').textContent='保存修改'; setKind(kind,false);
+        el('#title-input').value=item.title||'';
+        if(kind==='task') { el('#date-input').value=item.date||todayKey; el('#priority-input').value=item.priority?'priority':'normal'; }
+        else { el('#detail-input').value=item.body||''; el('#date-input').value=item.status==='scheduled'?(item.scheduledDate||''):''; }
+        showSheet();
+      }
+      function closeSheet() { el('#overlay').classList.remove('open'); el('#overlay').setAttribute('aria-hidden','true'); el('#form').reset(); editing=null; el('#kind-segment').hidden=false; el('#delete-btn').hidden=true; el('#sheet-title').textContent='快速新增'; el('#submit-btn').textContent='保存'; setKind('task'); }
 
       root.addEventListener('click', event => {
         const tab=event.target.closest('[data-tab]'); if(tab){state.activeTab=tab.dataset.tab; render(); return;}
         const toggle=event.target.closest('[data-toggle-task]'); if(toggle){const t=state.tasks.find(x=>x.id===Number(toggle.dataset.toggleTask)); if(t)t.done=!t.done; render(); return;}
         const schedule=event.target.closest('[data-schedule-content]'); if(schedule){const c=state.contents.find(x=>x.id===Number(schedule.dataset.scheduleContent)); if(c){c.status='scheduled';c.scheduledDate=todayKey;} render();showToast('已加入今日待读');return;}
         const read=event.target.closest('[data-read-content]'); if(read){const c=state.contents.find(x=>x.id===Number(read.dataset.readContent));if(c){c.status='read';c.scheduledDate=null;}render();showToast('已标记为读完');return;}
+        const editTask=event.target.closest('[data-edit-task]'); if(editTask){openEdit('task',Number(editTask.dataset.editTask));return;}
+        const editContent=event.target.closest('[data-edit-content]'); if(editContent){openEdit('content',Number(editContent.dataset.editContent));return;}
         const addDate=event.target.closest('[data-add-date]'); if(addDate){openSheet(addDate.dataset.addDate);return;}
         const calDate=event.target.closest('[data-calendar-date]'); if(calDate){state.selectedDate=calDate.dataset.calendarDate;render();return;}
         const weekStep=event.target.closest('[data-week-step]'); if(weekStep){state.weekStart=toKey(addDays(fromKey(state.weekStart),Number(weekStep.dataset.weekStep)*7));render();return;}
@@ -385,13 +408,21 @@
       els('[data-kind]').forEach(b=>b.addEventListener('click',()=>setKind(b.dataset.kind)));
       el('#back-today').addEventListener('click',()=>{state.calendarMonth=`${today.getFullYear()}-${pad(today.getMonth()+1)}`;state.selectedDate=todayKey;render();});
       el('#form').addEventListener('submit',event=>{
-        event.preventDefault(); const title=el('#title-input').value.trim(); if(!title)return; const date=el('#date-input').value;
+        event.preventDefault(); const title=el('#title-input').value.trim(); if(!title)return; const date=el('#date-input').value; const wasEditing=Boolean(editing); const savedKind=addKind;
         if(addKind==='task') {
-          state.tasks.push({id:Date.now(),title,date:date||todayKey,priority:el('#priority-input').value==='priority',done:false}); showToast('任务已保存');
+          if(editing) { const item=state.tasks.find(x=>x.id===editing.id); if(item){item.title=title;item.date=date||todayKey;item.priority=el('#priority-input').value==='priority';} }
+          else state.tasks.push({id:Date.now(),title,date:date||todayKey,priority:el('#priority-input').value==='priority',done:false});
         } else {
-          const body=el('#detail-input').value.trim(); state.contents.push({id:Date.now(),title,body:body||'未添加备注',status:date?'scheduled':'inbox',scheduledDate:date||null,type:/^https?:\/\//i.test(body)?'link':'note'}); showToast(date?'已安排阅读日期':'已放入收集箱');
+          const body=el('#detail-input').value.trim(); const values={title,body:body||'未添加备注',status:date?'scheduled':'inbox',scheduledDate:date||null,type:/^https?:\/\//i.test(body)?'link':'note'};
+          if(editing) { const item=state.contents.find(x=>x.id===editing.id); if(item)Object.assign(item,values); }
+          else state.contents.push({id:Date.now(),...values});
         }
-        closeSheet(); render();
+        closeSheet(); render(); showToast(wasEditing?'修改已保存':(savedKind==='task'?'任务已保存':date?'已安排阅读日期':'已放入收集箱'));
+      });
+      el('#delete-btn').addEventListener('click',()=>{
+        if(!editing)return; const list=editing.kind==='task'?state.tasks:state.contents; const item=list.find(x=>x.id===editing.id); if(!item)return;
+        if(!window.confirm(`确定删除“${item.title}”吗？删除后无法恢复。`))return;
+        const index=list.findIndex(x=>x.id===editing.id); if(index>=0)list.splice(index,1); closeSheet(); render(); showToast('已删除');
       });
 
       const now=new Date(); el('#clock').textContent=`${pad(now.getHours())}:${pad(now.getMinutes())}`; el('#date-label').textContent=formatFull(today);
@@ -400,3 +431,5 @@
   </script>
 </body>
 </html>
+
+
